@@ -135,6 +135,26 @@ jobs:
       uses: KyleMayes/install-llvm-action@ebc0426251bc40c7cd31162802432c68818ab8f0
       with:
         version: 15.0.6
+    - name: Reponer unzip con el tar de Windows
+      # La imagen windows-2022 ya no trae unzip y flutter-action lo necesita.
+      # https://github.com/rustdesk/rustdesk/pull/17560
+      shell: bash
+      run: |
+        dir="$RUNNER_TEMP/unzip-shim"
+        mkdir -p "$dir"
+        cat > "$dir/unzip" <<'SHIM'
+        #!/bin/bash
+        # Solo admite: unzip -q -o ARCHIVO -d CARPETA
+        set -e
+        if [ "$#" -ne 5 ] || [ "$1 $2 $4" != "-q -o -d" ]; then
+          echo "unzip-shim: argumentos no admitidos: $*" >&2
+          exit 2
+        fi
+        mkdir -p "$5"
+        exec "${UNZIP_SHIM_TAR:-/c/Windows/System32/tar.exe}" -xf "$3" -C "$5"
+        SHIM
+        chmod +x "$dir/unzip"
+        cygpath -w "$dir" >> "$GITHUB_PATH"
     - name: Install flutter
       id: flutter
       uses: subosito/flutter-action@2783a3f08e1baf891508463f8c6653c258246225
@@ -142,6 +162,11 @@ jobs:
         channel: stable
         flutter-version: 3.24.5
         architecture: x64
+    - name: Comprobar Flutter
+      shell: pwsh
+      run: |
+        if (-not (Get-Command flutter -ErrorAction SilentlyContinue)) { throw "Flutter no quedo instalado" }
+        flutter --version
     - name: Replace engine with rustdesk custom flutter engine
       run: |
         flutter doctor -v
@@ -295,3 +320,4 @@ jobs:
         path: SignOutput
         if-no-files-found: error
         retention-days: 30
+
