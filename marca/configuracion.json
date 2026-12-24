@@ -1,0 +1,21 @@
+{
+  "app-name": "SoporteEuromobilia",
+  "conn-type": "incoming",
+  "disable-account": "Y",
+  "disable-ab": "Y",
+  "override-settings": {
+    "custom-rendezvous-server": "rustdesk.euromobilia.com",
+    "relay-server": "rustdesk.euromobilia.com",
+    "api-server": "https://rustdesk-admin.euromobilia.com",
+    "key": "CAXLpjalgwDMhbLZRY9a2wd+JxBSFdEMepCi2Ci9Yz0=",
+    "allow-auto-update": "N",
+    "enable-check-update": "N",
+    "hide-network-settings": "Y",
+    "hide-server-settings": "Y",
+    "hide-proxy-settings": "Y",
+    "hide-websocket-settings": "Y"
+  },
+  "default-settings": {
+    "approve-mode": "password-click"
+  }
+}
